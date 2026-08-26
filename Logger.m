@@ -5,6 +5,7 @@ classdef Logger < handle
         LogFile = 'test_log.txt'  % 日志文件名
         FileMode = 'w'           % 'w' 覆盖写, 'a' 追加
         Level = 'INFO'           % 输出的最低日志级别: 'DEBUG' < 'INFO' < 'WARN' < 'ERROR'
+        ConsoleOutput = true   % 是否输出到命令行
     end
     
     properties (Access = private)
@@ -22,7 +23,7 @@ classdef Logger < handle
 
     % 2. 静态方法：单例模式的核心入口 (对标 Python 的 logging.getLogger)
     methods (Static)
-        function obj = getLogger(filename, mode, level)
+        function obj = getLogger(filename, mode, level, ConsoleOutput)
             persistent instance;
             
             % 如果单例对象还未创建，或者已经被销毁，则新建一个
@@ -39,7 +40,9 @@ classdef Logger < handle
                 end
             end
             if nargin >= 3 && ~isempty(level), instance.Level = level; end
-            
+            if nargin >= 4 && ~isempty(ConsoleOutput) 
+                instance.ConsoleOutput = ConsoleOutput; 
+            end
             obj = instance;
         end
     end
@@ -99,7 +102,10 @@ classdef Logger < handle
                 asctime, pathname, lineno, upper(msgLevel), formattedMsg);
 
             % 5. 输出到控制台与文件
-            fprintf('%s', logLine);
+            if obj.ConsoleOutput
+                fprintf('%s', logLine);
+            end
+            % fprintf('%s', logLine);
             fid = fopen(obj.LogFile, 'a', 'n', 'UTF-8');
             if fid ~= -1
                 fprintf(fid, '%s', logLine);
